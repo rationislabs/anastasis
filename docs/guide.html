@@ -38,10 +38,18 @@
 </nav>
 
 <h2 id="install">Install</h2>
-<p>You need Linux, rootless Podman 4 or newer, a systemd user session, and Go 1.27.3 or newer to
-build the binary. Anastasis has no other dependencies.</p>
-<pre class="term"><code>GOBIN=~/.local/bin go install github.com/rationislabs/anastasis/cmd/anastasis@latest
+<p>You need Linux, rootless Podman 4 or newer and a systemd user session. Anastasis has no other
+dependencies. Each <a href="https://github.com/rationislabs/anastasis/releases">release</a> has a
+static binary for amd64 and arm64 and a <code>SHA256SUMS</code> file to check it against:</p>
+<pre class="term"><code>v=0.1.0 arch=amd64   # or arm64
+base=https://github.com/rationislabs/anastasis/releases/download/v$v
+curl -fsSLO "$base/anastasis-$v-linux-$arch.tar.gz" -fsSLO "$base/SHA256SUMS"
+sha256sum --ignore-missing -c SHA256SUMS
+tar -xzf "anastasis-$v-linux-$arch.tar.gz"
+install -D "anastasis-$v-linux-$arch/anastasis" ~/.local/bin/anastasis
 systemctl --user enable --now podman.socket</code></pre>
+<p>With Go 1.27.3 or newer you can build it instead:
+<code>GOBIN=~/.local/bin go install github.com/rationislabs/anastasis/cmd/anastasis@latest</code>.</p>
 <p>Run Anastasis as a systemd user service, so it starts with your session and restarts if it
 stops. Save this unit as <code>~/.config/systemd/user/anastasis.service</code> (it is
 <code>contrib/anastasis.service</code> in the repository):</p>

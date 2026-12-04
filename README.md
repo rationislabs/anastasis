@@ -34,8 +34,21 @@ file loader and YAML reader are its own.
 
 Requirements: Linux, rootless Podman 4+, and a systemd user session.
 
+Download a release (amd64 or arm64) and check it against `SHA256SUMS`:
+
 ```sh
-go build -o ~/.local/bin/anastasis ./cmd/anastasis
+v=0.1.0 arch=amd64   # or arm64
+base=https://github.com/rationislabs/anastasis/releases/download/v$v
+curl -fsSLO "$base/anastasis-$v-linux-$arch.tar.gz" -fsSLO "$base/SHA256SUMS"
+sha256sum --ignore-missing -c SHA256SUMS
+tar -xzf "anastasis-$v-linux-$arch.tar.gz" && cd "anastasis-$v-linux-$arch"
+install -D anastasis ~/.local/bin/anastasis
+```
+
+Or build it with Go in a clone: `go build -o ~/.local/bin/anastasis ./cmd/anastasis`. Then, from the
+release folder or the clone:
+
+```sh
 systemctl --user enable --now podman.socket
 mkdir -p ~/.config/systemd/user && cp contrib/anastasis.service ~/.config/systemd/user/
 systemctl --user enable --now anastasis
